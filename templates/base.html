@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}djroom{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="{% url 'audio:browse' %}" class="logo">🎧 djroom</a>
+            <nav class="main-nav">
+                <a href="{% url 'audio:browse' %}">Browse</a>
+                <a href="{% url 'audio:browse' %}?type=mix">Mixes</a>
+                <a href="{% url 'audio:browse' %}?type=radio">Radio</a>
+                <a href="{% url 'audio:browse' %}?type=podcast">Podcasts</a>
+                {% if user.is_authenticated %}
+                    {% if user.is_artist %}
+                        <a href="{% url 'audio:upload' %}">Upload</a>
+                        <a href="{% url 'audio:my_tracks' %}">My Tracks</a>
+                        <a href="{% url 'royalties:dashboard' %}">Royalties</a>
+                    {% endif %}
+                    <a href="{% url 'audio:playlist_list' %}">Playlists</a>
+                    <a href="{% url 'accounts:profile' %}">Profile</a>
+                    <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-link">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="btn-primary">Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message message-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Global Audio Player -->
+    <div id="player" class="audio-player hidden">
+        <div class="player-info">
+            <img id="player-cover" src="" alt="cover" class="player-cover">
+            <div>
+                <div id="player-title" class="player-title"></div>
+                <div id="player-artist" class="player-artist"></div>
+            </div>
+        </div>
+        <div class="player-controls">
+            <button id="player-play" onclick="togglePlay()">▶</button>
+            <div class="player-progress">
+                <span id="player-current">0:00</span>
+                <input type="range" id="player-seek" min="0" max="100" value="0" oninput="seek(this.value)">
+                <span id="player-duration">0:00</span>
+            </div>
+            <div class="player-volume">
+                🔊 <input type="range" id="player-volume" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)">
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; djroom – a legal, community-focused audio streaming platform that pays artist royalties.</p>
+        </div>
+    </footer>
+
+    <audio id="global-audio" preload="none"></audio>
+    <script src="{% static 'js/player.js' %}"></script>
+</body>
+</html>

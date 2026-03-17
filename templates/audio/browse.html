@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Browse – djroom{% endblock %}
+{% block content %}
+<div class="browse-header">
+    <h1 class="page-title">Browse</h1>
+    <form method="get" class="search-bar">
+        {% if track_type %}<input type="hidden" name="type" value="{{ track_type }}">{% endif %}
+        {% if genre_slug %}<input type="hidden" name="genre" value="{{ genre_slug }}">{% endif %}
+        <input type="text" name="q" value="{{ query }}" placeholder="Search tracks, artists…">
+        <button type="submit" class="btn btn-purple">Search</button>
+    </form>
+</div>
+
+<div class="browse-filters mb-4">
+    <a href="{% url 'audio:browse' %}" class="filter-pill {% if not track_type %}active{% endif %}">All</a>
+    <a href="{% url 'audio:browse' %}?type=mix{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if track_type == 'mix' %}active{% endif %}">DJ Mixes</a>
+    <a href="{% url 'audio:browse' %}?type=radio{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if track_type == 'radio' %}active{% endif %}">Radio Shows</a>
+    <a href="{% url 'audio:browse' %}?type=podcast{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if track_type == 'podcast' %}active{% endif %}">Podcasts</a>
+    {% for genre in genres %}
+        <a href="{% url 'audio:genre' genre.slug %}" class="filter-pill {% if genre_slug == genre.slug %}active{% endif %}">{{ genre.name }}</a>
+    {% endfor %}
+</div>
+
+{% if tracks %}
+    <div class="tracks-grid">
+        {% for track in tracks %}
+            <div class="track-card">
+                <a href="{{ track.get_absolute_url }}">
+                    {% if track.cover_image %}
+                        <img src="{{ track.cover_image.url }}" alt="{{ track.title }}" class="track-cover">
+                    {% else %}
+                        <div class="track-cover-placeholder">
+                            {% if track.track_type == 'mix' %}🎛{% elif track.track_type == 'radio' %}📻{% else %}🎙{% endif %}
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="track-card-body">
+                    <div class="track-card-title"><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></div>
+                    <div class="track-card-artist">
+                        <a href="{% url 'accounts:artist_detail' track.artist.username %}">{{ track.artist.get_display_name }}</a>
+                    </div>
+                    <div class="track-card-meta">
+                        <span class="badge badge-{{ track.track_type }}">{{ track.get_track_type_display }}</span>
+                        {% if track.genre %}<span class="badge">{{ track.genre.name }}</span>{% endif %}
+                        <span class="text-muted" style="font-size:0.8rem">{{ track.duration_display }}</span>
+                    </div>
+                    <div class="track-card-actions">
+                        <button class="btn btn-purple btn-sm"
+                            onclick="playTrack(
+                                {{ track.pk }},
+                                '{{ track.audio_file.url }}',
+                                '{{ track.title|escapejs }}',
+                                '{{ track.artist.get_display_name|escapejs }}',
+                                '{% if track.cover_image %}{{ track.cover_image.url }}{% endif %}',
+                                '{% url "audio:stream_track" track.pk %}'
+                            )">▶ Play</button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">🎧</div>
+        <p>No tracks found. {% if not user.is_authenticated %}<a href="{% url 'accounts:register' %}">Sign up</a> and upload some!{% endif %}</p>
+    </div>
+{% endif %}
+{% endblock %}

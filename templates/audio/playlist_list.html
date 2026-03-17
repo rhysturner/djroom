@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}My Playlists – djroom{% endblock %}
+{% block content %}
+<div class="browse-header">
+    <h1 class="page-title">My Playlists</h1>
+    <a href="{% url 'audio:playlist_create' %}" class="btn btn-purple">+ New Playlist</a>
+</div>
+
+{% if playlists %}
+    <div class="tracks-grid">
+        {% for playlist in playlists %}
+            <div class="track-card">
+                <div class="track-cover-placeholder">📋</div>
+                <div class="track-card-body">
+                    <div class="track-card-title"><a href="{{ playlist.get_absolute_url }}">{{ playlist.title }}</a></div>
+                    <div class="track-card-artist">{{ playlist.tracks.count }} track{{ playlist.tracks.count|pluralize }}</div>
+                    {% if not playlist.is_public %}<span class="badge">Private</span>{% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>No playlists yet. <a href="{% url 'audio:playlist_create' %}">Create one!</a></p>
+    </div>
+{% endif %}
+{% endblock %}

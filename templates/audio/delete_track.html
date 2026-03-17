@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Track – djroom{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Delete "{{ track.title }}"?</h1>
+    <p class="text-muted mt-4 mb-4">This action cannot be undone. The audio file will be permanently removed.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'audio:my_tracks' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

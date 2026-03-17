@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Royalty Dashboard – djroom{% endblock %}
+{% block content %}
+<h1 class="page-title">Royalty Dashboard</h1>
+
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-value">${{ total_earned|floatformat:4 }}</div>
+        <div class="stat-label">Total Earned</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${{ total_paid|floatformat:2 }}</div>
+        <div class="stat-label">Total Paid Out</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${{ pending|floatformat:4 }}</div>
+        <div class="stat-label">Pending Payment</div>
+    </div>
+</div>
+
+<h2 class="section-title">Stream History</h2>
+{% if records %}
+    <table>
+        <thead>
+            <tr>
+                <th>Track</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+                <tr>
+                    <td><a href="{{ record.track.get_absolute_url }}">{{ record.track.title }}</a></td>
+                    <td>{{ record.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>${{ record.amount }}</td>
+                    <td>
+                        {% if record.is_paid %}
+                            <span class="paid-badge">✔ Paid</span>
+                        {% else %}
+                            <span class="pending-badge">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">💰</div>
+        <p>No streams recorded yet. Your royalties will appear here as people listen to your tracks.</p>
+    </div>
+{% endif %}
+{% endblock %}
