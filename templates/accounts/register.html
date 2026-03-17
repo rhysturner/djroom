@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up – djroom{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Join djroom</h1>
+    <p class="text-muted mb-4">Create an account to listen to mixes, shows and podcasts — or upload your own.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="error-list">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-purple">Create Account</button>
+        </div>
+    </form>
+    <p class="text-muted mt-4">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</div>
+{% endblock %}

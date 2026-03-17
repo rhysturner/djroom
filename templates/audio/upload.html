@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Upload Track – djroom{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Upload a Track</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-help">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="error-list">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-purple">Upload</button>
+            <a href="{% url 'audio:my_tracks' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

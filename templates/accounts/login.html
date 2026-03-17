@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Login – djroom{% endblock %}
+{% block content %}
+<div class="form-card">
+    <h1>Login</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="error-list">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            <div class="error-list">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-purple">Login</button>
+        </div>
+    </form>
+    <p class="text-muted mt-4">Don't have an account? <a href="{% url 'accounts:register' %}">Sign up</a></p>
+</div>
+{% endblock %}

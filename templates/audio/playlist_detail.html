@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ playlist.title }} – djroom{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ playlist.title }}</h1>
+{% if playlist.description %}<p class="text-muted mb-4">{{ playlist.description }}</p>{% endif %}
+
+{% if tracks %}
+    <div class="tracks-grid">
+        {% for track in tracks %}
+            <div class="track-card">
+                <a href="{{ track.get_absolute_url }}">
+                    {% if track.cover_image %}
+                        <img src="{{ track.cover_image.url }}" alt="{{ track.title }}" class="track-cover">
+                    {% else %}
+                        <div class="track-cover-placeholder">🎧</div>
+                    {% endif %}
+                </a>
+                <div class="track-card-body">
+                    <div class="track-card-title"><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></div>
+                    <div class="track-card-artist"><a href="{% url 'accounts:artist_detail' track.artist.username %}">{{ track.artist.get_display_name }}</a></div>
+                    <div class="track-card-actions mt-4">
+                        <button class="btn btn-purple btn-sm"
+                            onclick="playTrack(
+                                {{ track.pk }},
+                                '{{ track.audio_file.url }}',
+                                '{{ track.title|escapejs }}',
+                                '{{ track.artist.get_display_name|escapejs }}',
+                                '{% if track.cover_image %}{{ track.cover_image.url }}{% endif %}',
+                                '{% url "audio:stream_track" track.pk %}'
+                            )">▶ Play</button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>This playlist is empty. Browse <a href="{% url 'audio:browse' %}">tracks</a> to add some!</p>
+    </div>
+{% endif %}
+{% endblock %}

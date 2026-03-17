@@ -1,0 +1,4 @@
+django>=6.0.3
+djangorestframework>=3.16.1
+pillow>=12.1.1
+mutagen>=1.47.0

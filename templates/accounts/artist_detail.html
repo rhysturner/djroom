@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ artist.get_display_name }} – djroom{% endblock %}
+{% block content %}
+<div class="artist-header">
+    {% if artist.avatar %}
+        <img src="{{ artist.avatar.url }}" alt="{{ artist.username }}" class="artist-avatar">
+    {% else %}
+        <div class="artist-avatar">🎧</div>
+    {% endif %}
+    <div>
+        <h1 class="artist-name">{{ artist.get_display_name }}</h1>
+        <div class="text-muted">@{{ artist.username }}</div>
+        {% if artist.location %}<div class="text-muted">📍 {{ artist.location }}</div>{% endif %}
+        {% if artist.website %}<div><a href="{{ artist.website }}" target="_blank" rel="noopener noreferrer">{{ artist.website }}</a></div>{% endif %}
+        {% if artist.bio %}<div class="artist-bio mt-4">{{ artist.bio }}</div>{% endif %}
+    </div>
+</div>
+
+<h2 class="section-title">Tracks by {{ artist.get_display_name }}</h2>
+{% if tracks %}
+    <div class="tracks-grid">
+        {% for track in tracks %}
+            <div class="track-card">
+                <a href="{{ track.get_absolute_url }}">
+                    {% if track.cover_image %}
+                        <img src="{{ track.cover_image.url }}" alt="{{ track.title }}" class="track-cover">
+                    {% else %}
+                        <div class="track-cover-placeholder">
+                            {% if track.track_type == 'mix' %}🎛{% elif track.track_type == 'radio' %}📻{% else %}🎙{% endif %}
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="track-card-body">
+                    <div class="track-card-title"><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></div>
+                    <div class="track-card-meta">
+                        <span class="badge badge-{{ track.track_type }}">{{ track.get_track_type_display }}</span>
+                        <span class="text-muted" style="font-size:0.8rem">{{ track.duration_display }}</span>
+                    </div>
+                    <div class="track-card-actions mt-4">
+                        <button class="btn btn-purple btn-sm"
+                            onclick="playTrack(
+                                {{ track.pk }},
+                                '{{ track.audio_file.url }}',
+                                '{{ track.title|escapejs }}',
+                                '{{ artist.get_display_name|escapejs }}',
+                                '{% if track.cover_image %}{{ track.cover_image.url }}{% endif %}',
+                                '{% url "audio:stream_track" track.pk %}'
+                            )">▶ Play</button>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">🎧</div>
+        <p>No published tracks yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

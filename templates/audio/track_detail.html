@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ track.title }} – djroom{% endblock %}
+{% block content %}
+<div class="track-detail">
+    <div>
+        {% if track.cover_image %}
+            <img src="{{ track.cover_image.url }}" alt="{{ track.title }}" class="track-detail-cover">
+        {% else %}
+            <div class="track-detail-cover-placeholder">
+                {% if track.track_type == 'mix' %}🎛{% elif track.track_type == 'radio' %}📻{% else %}🎙{% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <div>
+        <div class="track-meta-row">
+            <span class="badge badge-{{ track.track_type }}">{{ track.get_track_type_display }}</span>
+            {% if track.genre %}<span class="badge">{{ track.genre.name }}</span>{% endif %}
+            <span class="text-muted" style="font-size:0.85rem">{{ track.duration_display }}</span>
+        </div>
+        <h1 class="track-detail-title">{{ track.title }}</h1>
+        <div class="track-detail-artist">by <a href="{% url 'accounts:artist_detail' track.artist.username %}">{{ track.artist.get_display_name }}</a></div>
+
+        <div class="track-meta-row mt-4">
+            <button class="track-play-btn"
+                onclick="playTrack(
+                    {{ track.pk }},
+                    '{{ track.audio_file.url }}',
+                    '{{ track.title|escapejs }}',
+                    '{{ track.artist.get_display_name|escapejs }}',
+                    '{% if track.cover_image %}{{ track.cover_image.url }}{% endif %}',
+                    '{% url "audio:stream_track" track.pk %}'
+                )">▶ Play</button>
+            <span class="play-count">{{ track.play_count }} plays</span>
+            {% if track.allow_downloads %}
+                <a href="{{ track.audio_file.url }}" download class="btn btn-outline btn-sm">⬇ Download</a>
+            {% endif %}
+        </div>
+
+        {% if track.description %}
+            <div class="track-detail-description">{{ track.description|linebreaks }}</div>
+        {% endif %}
+
+        {% if user.is_authenticated and user != track.artist %}
+            <div class="mt-8">
+                <h2 class="section-title">Add to playlist</h2>
+                {% for playlist in user.playlists.all %}
+                    <form method="post" action="{% url 'audio:playlist_add_track' playlist.pk track.pk %}" style="display:inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm mb-4">+ {{ playlist.title }}</button>
+                    </form>
+                {% endfor %}
+                <a href="{% url 'audio:playlist_create' %}" class="btn btn-outline btn-sm">New Playlist</a>
+            </div>
+        {% endif %}
+
+        {% if user == track.artist %}
+            <div class="mt-8">
+                <a href="{% url 'audio:delete_track' track.pk %}" class="btn btn-danger btn-sm">Delete Track</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

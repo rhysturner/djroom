@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}My Tracks – djroom{% endblock %}
+{% block content %}
+<div class="browse-header">
+    <h1 class="page-title">My Tracks</h1>
+    <a href="{% url 'audio:upload' %}" class="btn btn-purple">+ Upload</a>
+</div>
+
+{% if tracks %}
+    <div class="tracks-grid">
+        {% for track in tracks %}
+            <div class="track-card">
+                <a href="{{ track.get_absolute_url }}">
+                    {% if track.cover_image %}
+                        <img src="{{ track.cover_image.url }}" alt="{{ track.title }}" class="track-cover">
+                    {% else %}
+                        <div class="track-cover-placeholder">🎧</div>
+                    {% endif %}
+                </a>
+                <div class="track-card-body">
+                    <div class="track-card-title"><a href="{{ track.get_absolute_url }}">{{ track.title }}</a></div>
+                    <div class="track-card-meta">
+                        <span class="badge badge-{{ track.track_type }}">{{ track.get_track_type_display }}</span>
+                        <span class="text-muted" style="font-size:0.8rem">{{ track.play_count }} plays</span>
+                        {% if not track.is_published %}<span class="badge">Draft</span>{% endif %}
+                    </div>
+                    <div class="track-card-actions">
+                        <button class="btn btn-purple btn-sm"
+                            onclick="playTrack(
+                                {{ track.pk }},
+                                '{{ track.audio_file.url }}',
+                                '{{ track.title|escapejs }}',
+                                '{{ track.artist.get_display_name|escapejs }}',
+                                '{% if track.cover_image %}{{ track.cover_image.url }}{% endif %}',
+                                '{% url "audio:stream_track" track.pk %}'
+                            )">▶ Play</button>
+                        <a href="{% url 'audio:delete_track' track.pk %}" class="btn btn-outline btn-sm">Delete</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="icon">🎛</div>
+        <p>You haven't uploaded any tracks yet.</p>
+        <a href="{% url 'audio:upload' %}" class="btn btn-purple mt-4">Upload your first track</a>
+    </div>
+{% endif %}
+{% endblock %}
